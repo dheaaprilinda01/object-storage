@@ -1,73 +1,61 @@
 <!DOCTYPE html>
 <html>
-
 <head>
-  <title>Foto Storage App</title>
-  <style>
-    body {
-      font-family: Arial;
-      text-align: center;
-      padding: 20px;
-    }
-
-    #gallery {
-      width: 900px;
-      margin: auto;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-    }
-
-    .card {
-      background: #fff;
-      padding: 10px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, .1);
-    }
-
-    img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-      border-radius: 8px;
-    }
-  </style>
+    <title>Object Storage Photo UI</title>
+    <style>
+        body { font-family: Arial; width: 600px; margin: 20px auto; }
+        img { width: 140px;height: 140px;object-fit: cover;margin: 6px;border-radius: 8px;border:1px solid #aaa; }
+        .photo-grid { display: flex;flex-wrap: wrap; }
+        input, button{ padding:8px;margin:5px }
+    </style>
 </head>
-
 <body>
 
-  <h1>📦 Foto Storage App</h1>
+    <h2>Upload Foto ke Object Storage</h2>
 
-  <!-- Form Upload -->
-  <form id="uploadForm" enctype="multipart/form-data">
-    <input type="file" name="file" required>
-    <input type="text" name="description" placeholder="Deskripsi foto" required>
-    <button type="submit">Upload</button>
-  </form>
+    <input type="file" id="file">
+    <input type="text" id="desc" placeholder="Deskripsi foto..">
+    <button onclick="upload()">Upload</button>
 
-  <h2>Daftar Foto</h2>
-<div id="gallery"></div>
+    <hr>
+
+    <h2>Cari Foto</h2>
+    <input type="text" id="search" placeholder="Masukkan keyword..">
+    <button onclick="loadPhotos()">Cari</button>
+
+    <div class="photo-grid" id="list"></div>
 
 <script>
-async function loadPhotos(){
-    const req = await fetch("http://localhost:9001/photos");
-    const data = await req.json();
+const API = "http://localhost:3000";
 
-    let html = "";
+async function upload(){
+    let file = document.getElementById("file").files[0];
+    let desc = document.getElementById("desc").value;
+
+    let form = new FormData();
+    form.append("file", file);
+    form.append("description", desc);
+
+    let res = await fetch(API+"/upload",{method:"POST",body:form});
+    alert("Uploaded!");
+    loadPhotos();
+}
+
+async function loadPhotos(){
+    let q = document.getElementById("search").value;
+    let res = await fetch(API+"/photos?search="+q);
+    let data = await res.json();
+    let html="";
+
     data.forEach(f => {
-        html += `
-            <div style="margin:10px;display:inline-block;">
-                <img src="${f.url}" width="200">
-                <p>${f.filename}</p>
-            </div>
-        `;
+        html+=`<div><img src="${f.url}"><p>${f.description || ""}</p></div>`;
     });
 
-    document.getElementById("gallery").innerHTML = html;
+    document.getElementById("list").innerHTML=html;
 }
 
 loadPhotos();
 </script>
-</body>
 
+</body>
 </html>

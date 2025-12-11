@@ -10,7 +10,6 @@ app.use(express.json());
 
 const upload = multer({ dest: "uploads/" });
 
-// route index agar http://localhost:3000/ tidak error
 app.get("/", (req, res) => {
     res.json({
         message: "Backend Object Storage berjalan 🔥",
@@ -58,19 +57,6 @@ app.delete("/photos/:id", async (req, res) => {
   await db.query("DELETE FROM photos WHERE id=$1", [req.params.id]);
 
   res.json({ deleted: true });
-});
-
-app.get("/photos", async (req, res) => {
-  const search = req.query.search || "";
-
-  const result = await pool.query(
-    `SELECT * FROM photos 
-     WHERE description ILIKE $1 
-        OR $1 = ''`,
-    [`%${search}%`]
-  );
-
-  res.json(result.rows);
 });
 
 app.listen(3000, () => console.log("Backend running on http://localhost:3000"));
